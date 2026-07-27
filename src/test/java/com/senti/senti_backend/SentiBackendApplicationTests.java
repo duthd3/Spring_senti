@@ -2,8 +2,6 @@ package com.senti.senti_backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,9 +11,8 @@ import com.senti.senti_backend.auth.config.KakaoProperties;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(properties = {
-        "senti.auth.kakao.rest-api-key=test-rest-api-key",
-        "senti.auth.kakao.client-secret=test-client-secret",
-        "senti.auth.kakao.redirect-uri=http://localhost:8080/api/v1/auth/kakao/callback"
+        "senti.auth.kakao.app-id=123456",
+        "senti.auth.jwt.secret=c2VudGktdGVzdC1qd3Qtc2VjcmV0LW11c3QtYmUtYXQtbGVhc3QtMzItYnl0ZXM="
 })
 class SentiBackendApplicationTests {
 
@@ -24,10 +21,7 @@ class SentiBackendApplicationTests {
 
     @Test
     void contextLoads() {
-        assertThat(kakaoProperties.restApiKey()).isEqualTo("test-rest-api-key");
-        assertThat(kakaoProperties.clientSecret()).isEqualTo("test-client-secret");
-        assertThat(kakaoProperties.redirectUri())
-                .isEqualTo(URI.create("http://localhost:8080/api/v1/auth/kakao/callback"));
+        assertThat(kakaoProperties.appId()).isEqualTo(123456L);
     }
 
 }
