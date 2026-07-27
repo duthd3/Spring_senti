@@ -12,9 +12,13 @@ import com.senti.senti_backend.auth.dto.RefreshTokenRequest;
 import com.senti.senti_backend.auth.dto.TokenResponse;
 import com.senti.senti_backend.auth.service.AuthTokenService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /**
  * Flutter가 JSON으로 호출하는 Senti 토큰 발급·갱신·로그아웃 API다.
  */
+@Tag(name = "Authentication", description = "소셜 로그인과 Senti 토큰 관리")
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthTokenController {
@@ -35,6 +39,7 @@ public class AuthTokenController {
      * @param request 현재 Refresh Token
      * @return 회전된 새 토큰 쌍
      */
+    @Operation(summary = "Senti 토큰 갱신", security = {})
     @PostMapping("/refresh")
     public TokenResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
         return authTokenService.refresh(request.refreshToken());
@@ -46,6 +51,7 @@ public class AuthTokenController {
      * @param request 폐기할 Refresh Token
      * @return 응답 body가 없는 HTTP 204
      */
+    @Operation(summary = "로그아웃", security = {})
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
             @Valid @RequestBody RefreshTokenRequest request
