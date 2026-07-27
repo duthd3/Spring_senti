@@ -39,6 +39,10 @@ public class Member {
     @Column(name = "provider_user_id", nullable = false, length = 255)
     private String providerUserId;
 
+    // 직접 정하기 전까지 신규 가입 시 서버가 만든 임시 닉네임을 사용한다.
+    @Column(nullable = false, length = 30)
+    private String nickname;
+
     // 회원이 처음 만들어진 UTC 시각이며 가입 이력과 장애 추적에 사용한다.
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -71,6 +75,13 @@ public class Member {
      */
     public String getProviderUserId() {
         return providerUserId;
+    }
+
+    /**
+     * @return 프로필에 표시할 현재 닉네임
+     */
+    public String getNickname() {
+        return nickname;
     }
 
     /**

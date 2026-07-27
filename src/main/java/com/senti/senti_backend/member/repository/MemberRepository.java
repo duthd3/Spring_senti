@@ -41,17 +41,24 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
      *
      * @param provider DB에 저장할 제공자 영문 코드
      * @param providerUserId SNS 사용자 식별자
+     * @param nickname 최초 가입 시 부여할 임시 닉네임
      * @param createdAt 회원 생성 UTC 시각
      * @return 새 행이 삽입되면 1, 이미 존재하면 0
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
-            INSERT IGNORE INTO members (provider, provider_user_id, created_at)
-            VALUES (:provider, :providerUserId, :createdAt)
+            INSERT IGNORE INTO members (
+                provider,
+                provider_user_id,
+                nickname,
+                created_at
+            )
+            VALUES (:provider, :providerUserId, :nickname, :createdAt)
             """, nativeQuery = true)
     int insertIfAbsent(
             @Param("provider") String provider,
             @Param("providerUserId") String providerUserId,
+            @Param("nickname") String nickname,
             @Param("createdAt") Instant createdAt
     );
 }

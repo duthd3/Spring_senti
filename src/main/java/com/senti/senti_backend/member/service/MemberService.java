@@ -22,15 +22,24 @@ public class MemberService {
     // 가입 시간을 UTC로 기록하고 테스트에서 시간을 교체할 수 있도록 주입받는다.
     private final Clock clock;
 
+    // 최초 가입 회원에게 Senti 분위기의 임시 닉네임을 부여한다.
+    private final TemporaryNicknameGenerator nicknameGenerator;
+
     /**
      * 생성자 주입으로 필수 의존성을 명확히 한다.
      *
      * @param memberRepository members 테이블 접근 객체
      * @param clock 회원 생성 시각을 제공하는 UTC Clock
+     * @param nicknameGenerator 신규 회원 임시 닉네임 생성기
      */
-    public MemberService(MemberRepository memberRepository, Clock clock) {
+    public MemberService(
+            MemberRepository memberRepository,
+            Clock clock,
+            TemporaryNicknameGenerator nicknameGenerator
+    ) {
         this.memberRepository = memberRepository;
         this.clock = clock;
+        this.nicknameGenerator = nicknameGenerator;
     }
 
     /**
@@ -49,6 +58,7 @@ public class MemberService {
         memberRepository.insertIfAbsent(
                 provider.name(),
                 providerUserId,
+                nicknameGenerator.generate(),
                 Instant.now(clock)
         );
 

@@ -15,6 +15,7 @@ import com.senti.senti_backend.TestcontainersConfiguration;
 import com.senti.senti_backend.auth.dto.TokenResponse;
 import com.senti.senti_backend.auth.exception.AuthException;
 import com.senti.senti_backend.member.domain.SocialProvider;
+import com.senti.senti_backend.member.repository.MemberRepository;
 import com.senti.senti_backend.member.service.MemberService;
 
 @Import(TestcontainersConfiguration.class)
@@ -31,6 +32,9 @@ class AuthTokenServiceIntegrationTests {
     private AuthTokenService authTokenService;
 
     @Autowired
+    private MemberRepository memberRepository;
+
+    @Autowired
     private JwtDecoder jwtDecoder;
 
     @Test
@@ -45,9 +49,18 @@ class AuthTokenServiceIntegrationTests {
                 SocialProvider.KAKAO,
                 providerUserId
         );
+        String nickname = memberRepository.findById(memberId)
+                .orElseThrow()
+                .getNickname();
         TokenResponse firstTokens = authTokenService.issue(memberId);
 
         assertThat(existingMemberId).isEqualTo(memberId);
+        assertThat(nickname).matches(
+                "^[가-힣]+-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$"
+        );
+        assertThat(memberRepository.findById(existingMemberId)
+                .orElseThrow()
+                .getNickname()).isEqualTo(nickname);
         assertThat(jwtDecoder.decode(firstTokens.accessToken()).getSubject())
                 .isEqualTo(memberId.toString());
         assertThat(firstTokens.refreshToken()).isNotBlank();
